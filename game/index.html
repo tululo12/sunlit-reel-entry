@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SUNLIT REEL — a bright lagoon fishing game</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: linear-gradient(#c9f2ff, #a8f2e4);
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+  }
+  #wrap {
+    min-height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; padding: 12px; box-sizing: border-box;
+  }
+  canvas {
+    width: min(1024px, 98vw);
+    height: auto;
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(6, 66, 79, 0.28);
+    touch-action: none;
+    background: #b9f6e6;
+  }
+  #help {
+    max-width: 1024px;
+    background: rgba(255, 251, 232, 0.95);
+    border: 3px solid #ffb300;
+    border-radius: 16px;
+    padding: 10px 18px;
+    color: #06424f;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+  }
+  #help b { color: #e65100; }
+
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1024" height="640"></canvas>
+  <div id="help">
+    <b>Hold SPACE / press-and-hold</b> to charge the cast, release to throw ·
+    <b>SPACE on the !</b> to hook · <b>hold to reel</b>, ease off before the
+    tension hits red · <b>← →</b> move the boat · <b>ENTER</b> start.
+    Complete the 6-fish album — or land the Golden Koi!
+  </div>
+</div>
+<script src="src/data.js"></script>
+<script src="src/logic.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/input.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
