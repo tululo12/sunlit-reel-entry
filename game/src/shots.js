@@ -19,10 +19,10 @@
       state.score = 0;
       state.hearts = 3;
       state.fish = [
-        fishOf(state, "clown", 478, 478, 1, 1.45),
-        fishOf(state, "puffer", 168, 528, 1, 1.3),
-        fishOf(state, "octo", 952, 352, -1, 1.25),
-        fishOf(state, "tang", 852, 596, -1, 1.3)
+        fishOf(state, "clown", 478, 478, 1, 1.62),
+        fishOf(state, "puffer", 168, 528, 1, 1.45),
+        fishOf(state, "octo", 940, 352, -1, 1.4),
+        fishOf(state, "tang", 842, 592, -1, 1.45)
       ];
       return state;
     }
@@ -38,15 +38,15 @@
       state.album = { clown: 3, tang: 2, puffer: 1, tuna: 1, octo: 0, koi: 0 };
       state.caughtTotal = 7;
       state.boatX = 215;
-      var tuna = fishOf(state, "tuna", 705, 438, -1, 1.95);
+      var tuna = fishOf(state, "tuna", 700, 432, -1, 2.15);
       tuna.weightKg = 3.8;
       state.hooked = tuna;
       state.fish = [
         tuna,
-        fishOf(state, "clown", 520, 520, 1, 1.4),
-        fishOf(state, "tang", 880, 360, -1, 1.5),
-        fishOf(state, "puffer", 600, 368, 1, 1.25),
-        fishOf(state, "octo", 920, 540, -1, 1.35)
+        fishOf(state, "clown", 510, 528, 1, 1.55),
+        fishOf(state, "tang", 880, 352, -1, 1.65),
+        fishOf(state, "puffer", 595, 360, 1, 1.4),
+        fishOf(state, "octo", 922, 542, -1, 1.5)
       ];
       state.tension = 58;
       state.distance = 38;
@@ -67,8 +67,8 @@
       state.album = { clown: 4, tang: 3, puffer: 2, tuna: 2, octo: 1, koi: 1 };
       state.lastCatch = { sp: SR.speciesById("koi"), weightKg: 4.6, gained: 2533, isNew: true };
       state.fish = [
-        fishOf(state, "clown", 240, 520, 1, 1.3),
-        fishOf(state, "tang", 820, 540, -1, 1.4)
+        fishOf(state, "clown", 235, 522, 1, 1.5),
+        fishOf(state, "tang", 825, 542, -1, 1.6)
       ];
       return state;
     }
@@ -84,8 +84,8 @@
       state.caughtTotal = 6;
       state.album = { clown: 3, tang: 2, puffer: 1, tuna: 0, octo: 0, koi: 0 };
       state.fish = [
-        fishOf(state, "clown", 300, 530, 1, 1.3),
-        fishOf(state, "puffer", 560, 470, 1, 1.2)
+        fishOf(state, "clown", 295, 532, 1, 1.5),
+        fishOf(state, "puffer", 555, 472, 1, 1.38)
       ];
       return state;
     }
