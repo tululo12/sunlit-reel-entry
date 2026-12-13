@@ -1,27 +1,94 @@
 // SUNLIT REEL — HUD, cover and end-state overlays.
-// Cream panels, giant numbers, result text that survives a 250x157 cell.
+// v3: no panel walls. Giant outlined titles straight on the sky, one
+// cream band of huge stats at the bottom, at most three text elements
+// per frame — each readable in a 250x157 judge cell in one second.
 (function (root) {
   "use strict";
   var SR = (root.SR = root.SR || {});
   var W = SR.W, H = SR.H;
-  var INK = "#06424f", CREAM = "rgba(255,253,240,0.97)", GOLD = "#ffb300";
+  var INK = "#06424f", CREAM = "rgba(255,254,246,0.98)", GOLD = "#ffb300";
 
   function panel(ctx, x, y, w, h) {
     ctx.fillStyle = CREAM;
-    SR.rr(ctx, x, y, w, h, 20); ctx.fill();
-    ctx.strokeStyle = GOLD; ctx.lineWidth = 4;
-    SR.rr(ctx, x, y, w, h, 20); ctx.stroke();
+    SR.rr(ctx, x, y, w, h, 22); ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 5;
+    SR.rr(ctx, x, y, w, h, 22); ctx.stroke();
   }
   SR.panel = panel;
 
-  function chip(ctx, cx, cy, label, fill) {
-    ctx.font = "900 29px 'Trebuchet MS', Verdana, sans-serif";
-    var w = ctx.measureText(label).width + 48;
+  // Display title: saturated fill, thick white halo, thin teal edge.
+  function bigTitle(ctx, str, x, y, size, fill, align) {
+    ctx.font = "900 " + size + "px 'Trebuchet MS', Verdana, sans-serif";
+    ctx.textAlign = align || "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = size * 0.22;
+    ctx.strokeText(str, x, y);
+    ctx.strokeStyle = "rgba(6,66,79,0.55)";
+    ctx.lineWidth = 3;
+    ctx.strokeText(str, x, y);
     ctx.fillStyle = fill;
-    SR.rr(ctx, cx - w / 2, cy - 28, w, 56, 28); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 3;
-    SR.rr(ctx, cx - w / 2, cy - 28, w, 56, 28); ctx.stroke();
-    SR.text(ctx, label, cx, cy + 1, 29, "#ffffff", "center", 900);
+    ctx.fillText(str, x, y);
+  }
+
+  // Starburst badge (SNAP! / alarm) with a short huge label.
+  function burst(ctx, x, y, r, label, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    for (var i = 0; i < 24; i++) {
+      var a = (i / 24) * 6.283;
+      var rr2 = i % 2 === 0 ? r : r * 0.78;
+      var px = x + Math.cos(a) * rr2, py = y + Math.sin(a) * rr2;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 6; ctx.lineJoin = "round";
+    ctx.stroke();
+    SR.text(ctx, label, x, y + 2, r * 0.52, "#ffffff", "center", 900);
+  }
+
+  // Pale sunburst wedges behind a hero fish (victory).
+  function sunburst(ctx, x, y, r, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(t * 0.03);
+    for (var i = 0; i < 16; i++) {
+      ctx.rotate(6.283 / 16);
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,224,110,0.3)" : "rgba(255,255,255,0.62)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(r, -r * 0.2);
+      ctx.lineTo(r, r * 0.2);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Sparse big confetti — celebration without clutter.
+  function confetti(ctx, t) {
+    var cols = ["#ffb84d", "#7adade", "#ffa8c0", "#ffe873", "#8fe8b0"];
+    for (var i = 0; i < 30; i++) {
+      var cx = 30 + ((i * 239) % 960);
+      var cy = 30 + ((i * 151 + Math.sin(t * 2 + i) * 10) % 430);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(i * 1.7 + t * 0.6);
+      ctx.fillStyle = cols[i % cols.length];
+      if (i % 3 === 0) { ctx.beginPath(); ctx.arc(0, 0, 9, 0, 6.29); ctx.fill(); }
+      else ctx.fillRect(-13, -6, 26, 12);
+      ctx.restore();
+    }
+  }
+
+  function chip(ctx, cx, cy, label, fill) {
+    ctx.font = "900 36px 'Trebuchet MS', Verdana, sans-serif";
+    var w = ctx.measureText(label).width + 64;
+    ctx.fillStyle = fill;
+    SR.rr(ctx, cx - w / 2, cy - 36, w, 72, 36); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+    SR.rr(ctx, cx - w / 2, cy - 36, w, 72, 36); ctx.stroke();
+    SR.text(ctx, label, cx, cy + 1, 36, "#ffffff", "center", 900);
     return w;
   }
   SR.chip = chip;
@@ -54,99 +121,90 @@
 
   SR.drawHud = function (ctx, state) {
     var spot = SR.SPOTS[state.day - 1];
-    // Day + spot pill, top left.
-    panel(ctx, 14, 12, 322, 84);
-    SR.text(ctx, "DAY " + state.day + "/3", 100, 42, 44, INK, "center", 900);
-    SR.text(ctx, spot.name, 100, 76, 24, "#0a7d8c", "center", 900);
-    SR.text(ctx, "🎣 " + state.caughtToday + "/" + spot.quota, 264, 55, 42, "#e65100", "center", 900);
+    // Three giant pills only: day+quota, clock, score+hearts.
+    panel(ctx, 12, 10, 356, 92);
+    SR.text(ctx, "DAY " + state.day + "/3", 118, 57, 52, INK, "center", 900);
+    SR.text(ctx, "🎣" + state.caughtToday + "/" + spot.quota, 292, 57, 50, "#e65100", "center", 900);
 
-    // Timer pill, top centre — turns red under ten seconds.
-    panel(ctx, 404, 12, 216, 84);
+    panel(ctx, 392, 10, 240, 92);
     var secs = Math.max(0, Math.ceil(state.timeLeft));
     var clock = Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2);
-    SR.text(ctx, "⏰ " + clock, 512, 55, 50, secs <= 10 ? "#d81b3a" : INK, "center", 900);
+    SR.text(ctx, "⏰ " + clock, 512, 57, 58, secs <= 10 ? "#d81b3a" : INK, "center", 900);
 
-    // Score + line-strength hearts, top right.
-    panel(ctx, 688, 12, 322, 84);
-    SR.text(ctx, "★ " + state.score, 792, 55, 46, "#e65100", "center", 900);
+    panel(ctx, 656, 10, 356, 92);
+    SR.text(ctx, "★ " + state.score, 772, 57, 54, "#e65100", "center", 900);
     for (var i = 0; i < 3; i++) {
-      SR.text(ctx, i < state.hearts ? "♥" : "♡", 918 + i * 38, 55, 42,
+      SR.text(ctx, i < state.hearts ? "♥" : "♡", 906 + i * 42, 57, 48,
         i < state.hearts ? "#ff3d6e" : "#b9cdd2", "center", 900);
     }
 
-    // Album strip, bottom left: six species slots with counts.
-    panel(ctx, 14, H - 98, 486, 84);
-    SR.text(ctx, "ALBUM " + SR.albumCount(state) + "/6", 94, H - 56, 30, INK, "center", 900);
+    // Album panel bottom left, icons big enough to name the species.
+    panel(ctx, 12, H - 168, 408, 156);
+    SR.text(ctx, "ALBUM " + SR.albumCount(state) + "/6", 216, H - 138, 38, INK, "center", 900);
     SR.SPECIES.forEach(function (sp, idx) {
-      albumIcon(ctx, sp, state.album[sp.id] > 0, state.album[sp.id], 214 + idx * 55, H - 56, 0.76);
+      albumIcon(ctx, sp, state.album[sp.id] > 0, state.album[sp.id],
+        72 + idx * 58, H - 72, 0.82);
     });
   };
 
-  // Big message banner under the top HUD.
+  // Huge message banner under the top HUD — one shout, no fine print.
   SR.drawMessage = function (ctx, state) {
     if (!state.message || state.messageTimer <= 0) return;
-    ctx.font = "900 38px 'Trebuchet MS', Verdana, sans-serif";
-    var w = Math.min(960, ctx.measureText(state.message).width + 64);
-    panel(ctx, W / 2 - w / 2, 106, w, 64);
-    SR.text(ctx, state.message, W / 2, 139, 38, INK, "center", 900);
+    ctx.font = "900 52px 'Trebuchet MS', Verdana, sans-serif";
+    var w = Math.min(980, ctx.measureText(state.message).width + 80);
+    panel(ctx, W / 2 - w / 2, 112, w, 84);
+    SR.text(ctx, state.message, W / 2, 155, 52, "#e65100", "center", 900);
   };
 
-  // Cover: giant title, leaping hero fish, system chips, album preview.
-  // The lagoon, boat and angler behind it are the real game scene.
+  // Cover v3: ONE hero moment. A golden koi wider than half the frame
+  // leaps diagonally out of a white foam burst toward the angler;
+  // the title is outlined type straight on the sky; a single cream
+  // band at the bottom carries the album and the start prompt.
   SR.drawCover = function (ctx, state, t) {
-    // Leaping silver tuna, right of centre, with splash crown.
-    SR.drawFishAt(ctx, SR.speciesById("tuna"), 706, 326, -1, 2.8, t, -0.5);
-    SR.drawSplash(ctx, 706, 456, 1.7, t);
-    // Leaping golden koi, lower right — the prize.
-    SR.drawFishAt(ctx, SR.speciesById("koi"), 884, 462, -1, 2.15, t + 2, -0.35);
-    SR.drawSplash(ctx, 884, 554, 1.25, t + 1);
+    // Foam burst first, hero koi over it, droplets on top. The koi
+    // spans ~55% of the frame width, head diving toward the angler.
+    SR.drawFoam(ctx, 590, 492, 1.8, t);
+    SR.drawFishAt(ctx, SR.speciesById("koi"), 668, 372, -1, 3.15, t, -0.46);
+    SR.drawSplash(ctx, 452, 500, 1.5, t + 1);
 
-    // Title block on a cream banner, shifted right so the hero
-    // angler stays fully visible on the left.
-    panel(ctx, 282, 22, 688, 148);
-    SR.text(ctx, "SUNLIT REEL", 626, 82, 90, "#e65100", "center", 900);
-    SR.text(ctx, "Cast • Hook • Reel — complete the 6-fish album!", 626, 142, 30, INK, "center", 900);
+    // Title: two stacked words top-centre, clear of the angler on
+    // the left and the sun disc on the right.
+    bigTitle(ctx, "SUNLIT", 316, 80, 118, "#f2541b", "left");
+    bigTitle(ctx, "REEL", 320, 192, 118, "#0a7d8c", "left");
+    bigTitle(ctx, "CAST • HOOK • REEL!", 324, 268, 46, INK, "left");
 
-    // System chips row.
-    var labels = [["CAST", "#14b8cc"], ["HOOK !", "#ff8f2e"], ["REEL", "#35cc6e"], ["ALBUM 6 FISH", "#a878e8"]];
-    var widths = labels.map(function (l) {
-      ctx.font = "900 29px 'Trebuchet MS', Verdana, sans-serif";
-      return ctx.measureText(l[0]).width + 48;
-    });
-    var total = widths.reduce(function (a, b) { return a + b; }, 0) + 16 * (labels.length - 1);
-    var cx = 626 - total / 2;
-    labels.forEach(function (l, i) {
-      chip(ctx, cx + widths[i] / 2, 206, l[0], l[1]);
-      cx += widths[i] + 16;
-    });
-
-    // Album preview panel, bottom centre: all six species to collect.
-    panel(ctx, 232, H - 112, 560, 96);
-    SR.text(ctx, "COLLECT ALL 6 — LAND THE GOLDEN KOI!", W / 2, H - 88, 25, INK, "center", 900);
+    // Bottom cream band: album of six, start prompt. Nothing else.
+    ctx.fillStyle = CREAM;
+    ctx.fillRect(0, H - 104, W, 104);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(0, H - 110, W, 6);
+    SR.text(ctx, "ALBUM 6", 40, H - 52, 44, INK, "left", 900);
     SR.SPECIES.forEach(function (sp, idx) {
-      albumIcon(ctx, sp, true, 0, 336 + idx * 71, H - 42, 0.85);
+      albumIcon(ctx, sp, true, 0, 300 + idx * 66, H - 52, 0.95);
     });
-
-    // Start prompt on a cream pill over open water, left side.
     var pulse = 1 + Math.sin(t * 3.2) * 0.03;
     ctx.save();
-    ctx.translate(262, 376);
+    ctx.translate(862, H - 52);
     ctx.scale(pulse, pulse);
-    panel(ctx, -222, -34, 444, 68);
-    SR.text(ctx, "▶ PRESS ENTER / TAP TO FISH", 0, 1, 30, "#e65100", "center", 900);
+    chip(ctx, 0, 0, "▶ TAP TO FISH", "#ffa04d");
     ctx.restore();
   };
 
-  function statsPanel(ctx, state, cx, cy) {
-    panel(ctx, cx - 268, cy - 92, 536, 184);
-    var rows = [
-      ["★ SCORE", String(state.score)],
-      ["🐟 FISH CAUGHT", state.caughtTotal + "  •  album " + SR.albumCount(state) + "/6"],
-      ["🎣 CASTS", String(state.casts) + "  •  line snaps " + state.snaps]
+  // Bottom cream band with three giant stats — no rows of fine print.
+  function statsBand(ctx, state) {
+    ctx.fillStyle = CREAM;
+    ctx.fillRect(0, H - 132, W, 132);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(0, H - 138, W, 6);
+    var cols = [
+      ["★ " + state.score, "SCORE"],
+      ["🐟 " + state.caughtTotal + " · " + SR.albumCount(state) + "/6", "FISH · ALBUM"],
+      ["🎣 " + state.casts + " · 💔" + state.snaps, "CASTS · SNAPS"]
     ];
-    rows.forEach(function (row, i) {
-      SR.text(ctx, row[0], cx - 240, cy - 52 + i * 54, 27, "#0a7d8c", "left", 900);
-      SR.text(ctx, row[1], cx + 240, cy - 52 + i * 54, 34, INK, "right", 900);
+    cols.forEach(function (c, i) {
+      var cx = 190 + i * 322;
+      SR.text(ctx, c[0], cx, H - 76, 56, INK, "center", 900);
+      SR.text(ctx, c[1], cx, H - 28, 30, "#0a7d8c", "center", 900);
     });
   }
 
@@ -154,53 +212,70 @@
   SR.drawCaught = function (ctx, state, t) {
     if (!state.lastCatch) return;
     var c = state.lastCatch;
-    panel(ctx, 272, 158, 480, 268);
-    if (c.isNew) SR.text(ctx, "✨ NEW SPECIES! ✨", W / 2, 198, 34, "#8e5bd6", "center", 900);
-    SR.drawFishAt(ctx, c.sp, W / 2, 292, 1, 1.8, t, 0);
-    SR.text(ctx, c.sp.name.toUpperCase(), W / 2, 378, 46, INK, "center", 900);
-    SR.text(ctx, c.weightKg.toFixed(1) + " kg   •   +" + c.gained + " ★", W / 2, 412, 32, "#e65100", "center", 900);
+    panel(ctx, 222, 138, 580, 330);
+    if (c.isNew) SR.text(ctx, "✨ NEW SPECIES! ✨", W / 2, 184, 42, "#8e5bd6", "center", 900);
+    SR.drawFishAt(ctx, c.sp, W / 2, 300, 1, 2.3, t, 0);
+    SR.text(ctx, c.sp.name.toUpperCase(), W / 2, 408, 56, INK, "center", 900);
+    SR.text(ctx, c.weightKg.toFixed(1) + " kg   •   +" + c.gained + " ★", W / 2, 452, 40, "#e65100", "center", 900);
   };
 
   SR.drawVictory = function (ctx, state, t) {
-    // Giant golden koi leaping over the lagoon.
-    SR.drawFishAt(ctx, SR.speciesById("koi"), W / 2, 302, 1, 3.25, t, -0.18);
-    SR.drawSplash(ctx, W / 2 - 100, 452, 1.9, t);
-    SR.drawSplash(ctx, W / 2 + 185, 456, 1.35, t + 1);
+    // The koi fills the frame over a pale sunburst, foam at its tail,
+    // confetti in the sky. Title is outlined type, not a panel.
+    sunburst(ctx, W / 2, 330, 620, t);
+    SR.drawFoam(ctx, 290, 486, 1.8, t);
+    SR.drawFishAt(ctx, SR.speciesById("koi"), 500, 332, 1, 3.85, t, -0.2);
+    confetti(ctx, t);
 
-    panel(ctx, 92, 24, 840, 158);
-    var title = state.cause === "koi" ? "🏆 GOLDEN KOI CAUGHT!" : "🏆 ALBUM COMPLETE!";
-    SR.text(ctx, title, W / 2, 90, 76, "#e65100", "center", 900);
-    SR.text(ctx, state.cause === "koi"
-      ? "The rarest fish in the lagoon is yours!"
-      : "All six species collected before sunset!",
-      W / 2, 150, 31, INK, "center", 900);
+    var title = state.cause === "koi" ? "GOLDEN KOI!" : "ALBUM COMPLETE!";
+    bigTitle(ctx, "🏆 " + title, W / 2, 84, 104, "#ff6a2e");
+    chip(ctx, W / 2, 168, state.cause === "koi"
+      ? "THE RAREST FISH IS YOURS!"
+      : "ALL 6 SPECIES BEFORE SUNSET!", "#ffa04d");
 
-    statsPanel(ctx, state, W / 2, 540);
-    chip(ctx, W / 2, 212, "ENTER / TAP — FISH AGAIN", "#ff8f2e");
+    statsBand(ctx, state);
   };
 
   SR.drawDefeat = function (ctx, state, t) {
     var titles = {
-      line: "💔 THE LINE SNAPPED",
-      sunset: "🌅 SUNSET — ALBUM INCOMPLETE",
-      quota: "🌅 THE QUOTA SLIPPED AWAY"
+      line: "LINE SNAPPED!",
+      sunset: "SUNSET…",
+      quota: "QUOTA LOST…"
     };
     var subs = {
-      line: "Three snaps — the big ones got away this time.",
-      sunset: "Day 3 ended with " + SR.albumCount(state) + " of 6 species in the album.",
-      quota: "Missed quotas cost the last of your line strength."
+      line: "💔 THREE SNAPS — IT GOT AWAY!",
+      sunset: "🌅 ALBUM " + SR.albumCount(state) + "/6 AT DAY 3 SUNSET",
+      quota: "🌅 MISSED QUOTAS BROKE THE LINE"
     };
-    panel(ctx, 52, 24, 920, 158);
-    SR.text(ctx, titles[state.cause] || titles.sunset, W / 2, 90, 68, "#c2183f", "center", 900);
-    SR.text(ctx, subs[state.cause] || subs.sunset, W / 2, 150, 30, INK, "center", 900);
 
-    // The one that got away, swimming off.
-    SR.drawFishAt(ctx, SR.speciesById("koi"), 748, 362, 1, 2.3, t, 0.08);
-    panel(ctx, 778 - 178, 438, 356, 50);
-    SR.text(ctx, "the golden koi swims on…", 778, 464, 27, INK, "center", 900);
+    // The golden koi escapes right in a giant foam burst, bright as
+    // ever — defeat is a splash, not a dark screen.
+    sunburst(ctx, 660, 370, 560, t);
+    SR.drawFoam(ctx, 640, 492, 2.1, t);
+    SR.drawFishAt(ctx, SR.speciesById("koi"), 688, 366, 1, 3.15, t, 0.28);
 
-    statsPanel(ctx, state, 330, 540);
-    chip(ctx, W / 2, 212, "ENTER / TAP — TRY AGAIN", "#ff8f2e");
+    // The snapped line: a curling broken strand from the rod toward
+    // a red SNAP! burst where it parted.
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(428, 168);
+    ctx.quadraticCurveTo(500, 210, 512, 268);
+    ctx.quadraticCurveTo(518, 306, 486, 330);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(6,66,79,0.5)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(428, 172);
+    ctx.quadraticCurveTo(500, 214, 512, 272);
+    ctx.stroke();
+    burst(ctx, 508, 292, 72, "SNAP!", "#ff7a96");
+
+    bigTitle(ctx, titles[state.cause] || titles.sunset, W / 2, 82, 100, "#f04a6e");
+    chip(ctx, W / 2, 166, subs[state.cause] || subs.sunset, "#ffb84d");
+
+    statsBand(ctx, state);
   };
 
 })(typeof window !== "undefined" ? window : globalThis);

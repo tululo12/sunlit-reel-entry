@@ -1,6 +1,7 @@
 // SUNLIT REEL — screenshot presets (?shot=cover|play|victory|defeat).
 // Each preset seeds the real game state; the normal renderer draws it,
 // so every screenshot is an honest frame of the game itself.
+// v3: few, huge actors per frame — no small-fish clutter.
 (function (root) {
   "use strict";
   var SR = (root.SR = root.SR || {});
@@ -18,11 +19,9 @@
       state.day = 1;
       state.score = 0;
       state.hearts = 3;
+      state.boatX = 168;
       state.fish = [
-        fishOf(state, "clown", 478, 478, 1, 1.62),
-        fishOf(state, "puffer", 168, 528, 1, 1.45),
-        fishOf(state, "octo", 940, 352, -1, 1.4),
-        fishOf(state, "tang", 842, 592, -1, 1.45)
+        fishOf(state, "clown", 210, 478, 1, 1.95)
       ];
       return state;
     }
@@ -38,21 +37,18 @@
       state.album = { clown: 3, tang: 2, puffer: 1, tuna: 1, octo: 0, koi: 0 };
       state.caughtTotal = 7;
       state.boatX = 215;
-      var tuna = fishOf(state, "tuna", 700, 432, -1, 2.15);
+      var tuna = fishOf(state, "tuna", 712, 404, -1, 3.05);
       tuna.weightKg = 3.8;
       state.hooked = tuna;
       state.fish = [
         tuna,
-        fishOf(state, "clown", 510, 528, 1, 1.55),
-        fishOf(state, "tang", 880, 352, -1, 1.65),
-        fishOf(state, "puffer", 595, 360, 1, 1.4),
-        fishOf(state, "octo", 922, 542, -1, 1.5)
+        fishOf(state, "clown", 330, 500, 1, 1.7)
       ];
       state.tension = 58;
       state.distance = 38;
       state.struggleOn = true;
-      state.bait = { x: 640, y: 420, vx: 0, vy: 0, depth: 430 };
-      SR.say(state, "REEL! Keep the tension in the GREEN!", 99);
+      state.bait = { x: 512, y: 392, vx: 0, vy: 0, depth: 430 };
+      SR.say(state, "REEL! KEEP IT GREEN!", 99);
       return state;
     }
     if (name === "victory") {
@@ -67,8 +63,7 @@
       state.album = { clown: 4, tang: 3, puffer: 2, tuna: 2, octo: 1, koi: 1 };
       state.lastCatch = { sp: SR.speciesById("koi"), weightKg: 4.6, gained: 2533, isNew: true };
       state.fish = [
-        fishOf(state, "clown", 235, 522, 1, 1.5),
-        fishOf(state, "tang", 825, 542, -1, 1.6)
+        fishOf(state, "clown", 168, 478, 1, 1.75)
       ];
       return state;
     }
@@ -84,8 +79,7 @@
       state.caughtTotal = 6;
       state.album = { clown: 3, tang: 2, puffer: 1, tuna: 0, octo: 0, koi: 0 };
       state.fish = [
-        fishOf(state, "clown", 295, 532, 1, 1.5),
-        fishOf(state, "puffer", 555, 472, 1, 1.38)
+        fishOf(state, "puffer", 238, 478, 1, 1.85)
       ];
       return state;
     }
