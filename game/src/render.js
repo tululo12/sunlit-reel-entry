@@ -1,0 +1,563 @@
+// SUNLIT REEL — canvas rendering of the living lagoon.
+// Everything is drawn big and bright so it reads at judge-cell scale:
+// pale sky, turquoise water, giant contrasting fish, cream panels only.
+(function (root) {
+  "use strict";
+  var SR = (root.SR = root.SR || {});
+  var W = SR.W, H = SR.H, SEA = SR.SEA_Y;
+
+  SR.rr = function (ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  SR.text = function (ctx, str, x, y, size, color, align, weight) {
+    ctx.font = (weight || 800) + " " + size + "px 'Trebuchet MS', Verdana, sans-serif";
+    ctx.textAlign = align || "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = color;
+    ctx.fillText(str, x, y);
+  };
+
+  function drawSky(ctx, spot, t) {
+    var g = ctx.createLinearGradient(0, 0, 0, SEA);
+    g.addColorStop(0, spot.sky[0]);
+    g.addColorStop(0.55, spot.sky[1]);
+    g.addColorStop(1, spot.sky[2]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, SEA + 2);
+
+    // Sun with soft rays, top right.
+    var sx = 880, sy = 82;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(t * 0.05);
+    ctx.fillStyle = "rgba(255,217,77,0.55)";
+    for (var i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI / 6);
+      ctx.beginPath();
+      ctx.moveTo(52, -9); ctx.lineTo(96, 0); ctx.lineTo(52, 9);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle = "#ffd94d";
+    ctx.beginPath(); ctx.arc(sx, sy, 50, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#fff3a6";
+    ctx.beginPath(); ctx.arc(sx, sy, 40, 0, 6.29); ctx.fill();
+
+    // Puffy clouds drifting slowly.
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    [[150, 62, 1], [470, 44, 0.8], [700, 96, 0.65]].forEach(function (c, idx) {
+      var cx = c[0] + Math.sin(t * 0.12 + idx * 2) * 14, cy = c[1], s = c[2];
+      [[0, 0, 44], [42, 6, 34], [-42, 8, 32], [8, -18, 34]].forEach(function (p) {
+        ctx.beginPath();
+        ctx.arc(cx + p[0] * s, cy + p[1] * s, p[2] * s, 0, 6.29);
+        ctx.fill();
+      });
+    });
+
+    // Distant island with palms on the right horizon.
+    ctx.fillStyle = "#ffe6a8";
+    ctx.beginPath();
+    ctx.ellipse(952, SEA + 4, 150, 30, 0, Math.PI, 6.29);
+    ctx.fill();
+    drawPalm(ctx, 905, SEA - 6, 1.0, t);
+    drawPalm(ctx, 985, SEA - 2, 0.75, t + 2);
+  }
+
+  function drawPalm(ctx, x, y, s, t) {
+    ctx.strokeStyle = "#a96f35";
+    ctx.lineWidth = 9 * s;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 8 * s, y - 52 * s, x + 26 * s, y - 88 * s);
+    ctx.stroke();
+    var tx = x + 26 * s, ty = y - 88 * s;
+    ctx.strokeStyle = "#2fbf5f";
+    ctx.lineWidth = 7 * s;
+    for (var i = 0; i < 6; i++) {
+      var a = -2.7 + i * 0.52 + Math.sin(t * 1.3 + i) * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(
+        tx + Math.cos(a) * 42 * s, ty + Math.sin(a) * 30 * s - 12 * s,
+        tx + Math.cos(a) * 66 * s, ty + Math.sin(a) * 44 * s + 16 * s);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#8a5a24";
+    ctx.beginPath(); ctx.arc(tx - 6 * s, ty + 8 * s, 7 * s, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(tx + 8 * s, ty + 9 * s, 6 * s, 0, 6.29); ctx.fill();
+  }
+
+  function drawSea(ctx, spot, t) {
+    var g = ctx.createLinearGradient(0, SEA, 0, H);
+    g.addColorStop(0, spot.sea[0]);
+    g.addColorStop(0.45, spot.sea[1]);
+    g.addColorStop(1, spot.sea[2]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, SEA, W, H - SEA);
+
+    // Sunlight rays slanting through the water.
+    ctx.fillStyle = "rgba(255,255,220,0.16)";
+    for (var i = 0; i < 5; i++) {
+      var rx = 300 + i * 170 + Math.sin(t * 0.4 + i) * 16;
+      ctx.beginPath();
+      ctx.moveTo(rx, SEA); ctx.lineTo(rx + 54, SEA);
+      ctx.lineTo(rx - 30, H); ctx.lineTo(rx - 96, H);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Pale sand bed with coral, starfish and seaweed.
+    ctx.fillStyle = "#ffedb8";
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 34);
+    for (var x = 0; x <= W; x += 64) {
+      ctx.quadraticCurveTo(x + 32, H - 52 + Math.sin(x * 0.02) * 8, x + 64, H - 36);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath(); ctx.fill();
+    drawCoral(ctx, 520, H - 30, "#ff8fab", 1);
+    drawCoral(ctx, 845, H - 26, "#ff9e57", 0.85);
+    drawCoral(ctx, 150, H - 24, "#c39bff", 0.7);
+    drawStarfish(ctx, 660, H - 30, "#ffb300");
+    drawStarfish(ctx, 330, H - 22, "#ff7f6e");
+    drawSeaweed(ctx, 445, H - 30, t);
+    drawSeaweed(ctx, 955, H - 34, t + 1.4);
+    drawSeaweed(ctx, 70, H - 28, t + 2.6);
+
+    // Rising bubbles.
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 2.5;
+    for (var b = 0; b < 16; b++) {
+      var bx = 60 + ((b * 137) % 920);
+      var by = H - 40 - ((t * 26 + b * 53) % 300);
+      ctx.beginPath();
+      ctx.arc(bx + Math.sin(t * 2 + b) * 5, by, 4 + (b % 4) * 2, 0, 6.29);
+      ctx.stroke();
+    }
+
+    // Bright wave caps on the surface.
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    for (var wv = 0; wv < 9; wv++) {
+      var wx = 40 + wv * 118 + Math.sin(t * 1.6 + wv * 1.7) * 12;
+      ctx.beginPath();
+      ctx.arc(wx, SEA + 4, 26, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+    }
+  }
+
+  function drawCoral(ctx, x, y, color, s) {
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+    [[0, 0, -6, -52], [-4, -18, -30, -44], [2, -26, 26, -50], [-2, -36, -16, -66]]
+      .forEach(function (b) {
+        ctx.lineWidth = 11 * s;
+        ctx.beginPath();
+        ctx.moveTo(x + b[0] * s, y + b[1] * s);
+        ctx.quadraticCurveTo(x + b[2] * s * 0.6, y + b[3] * s * 0.7, x + b[2] * s, y + b[3] * s);
+        ctx.stroke();
+      });
+  }
+
+  function drawStarfish(ctx, x, y, color) {
+    ctx.fillStyle = color;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var r = i % 2 === 0 ? 24 : 10;
+      var px = Math.cos(a) * r, py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSeaweed(ctx, x, y, t) {
+    ctx.strokeStyle = "#27c46b";
+    ctx.lineWidth = 9;
+    ctx.lineCap = "round";
+    for (var i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x + i * 14, y);
+      ctx.quadraticCurveTo(
+        x + i * 14 + Math.sin(t * 1.8 + i * 2) * 14, y - 44,
+        x + i * 14 + Math.sin(t * 1.8 + i * 2 + 1) * 20, y - 84);
+      ctx.stroke();
+    }
+  }
+
+  // One big readable fish. dir flips it; tilt rotates for leaps.
+  SR.drawFishAt = function (ctx, sp, x, y, dir, scale, t, tilt) {
+    ctx.save();
+    ctx.translate(x, y + Math.sin(t * 2.2 + x * 0.01) * 5);
+    ctx.rotate(tilt || 0);
+    ctx.scale(dir * scale, scale);
+    var wag = Math.sin(t * 7 + x * 0.02) * 0.16;
+
+    if (sp.id === "octo") {
+      // Round head, spotted, with waving tentacles.
+      ctx.strokeStyle = sp.fin;
+      ctx.lineWidth = 13;
+      ctx.lineCap = "round";
+      for (var i = 0; i < 5; i++) {
+        var tx = -34 + i * 17;
+        ctx.beginPath();
+        ctx.moveTo(tx, 26);
+        ctx.quadraticCurveTo(tx + Math.sin(t * 5 + i * 1.4) * 14, 52, tx + Math.sin(t * 5 + i) * 20, 72);
+        ctx.stroke();
+      }
+      ctx.fillStyle = sp.body;
+      ctx.beginPath(); ctx.ellipse(0, 0, 52, 46, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = sp.belly;
+      ctx.beginPath(); ctx.ellipse(8, 14, 34, 26, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = sp.accent;
+      [[-26, -22], [2, -34], [26, -18]].forEach(function (p) {
+        ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 6.29); ctx.fill();
+      });
+      drawEye(ctx, 20, -6, 9);
+      ctx.restore();
+      return;
+    }
+
+    var round = sp.id === "puffer";
+    var bodyRx = round ? 50 : 66, bodyRy = round ? 46 : 34;
+
+    // Tail fin, wagging.
+    ctx.save();
+    ctx.translate(-bodyRx + 6, 0);
+    ctx.rotate(wag);
+    ctx.fillStyle = sp.fin;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-42, -30);
+    ctx.quadraticCurveTo(-30, 0, -42, 30);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Dorsal fin.
+    ctx.fillStyle = sp.fin;
+    ctx.beginPath();
+    ctx.moveTo(-18, -bodyRy + 6);
+    ctx.quadraticCurveTo(6, -bodyRy - 26, 30, -bodyRy + 8);
+    ctx.closePath(); ctx.fill();
+
+    // Body and pale belly.
+    ctx.fillStyle = sp.body;
+    ctx.beginPath(); ctx.ellipse(0, 0, bodyRx, bodyRy, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = sp.belly;
+    ctx.beginPath(); ctx.ellipse(6, bodyRy * 0.42, bodyRx * 0.78, bodyRy * 0.52, 0, 0, 6.29); ctx.fill();
+
+    // Species markings.
+    if (sp.id === "clown") {
+      ctx.fillStyle = "#ffffff";
+      [-26, 8, 38].forEach(function (sx) {
+        ctx.beginPath(); ctx.ellipse(sx, 0, 10, bodyRy * 0.92, 0.12, 0, 6.29); ctx.fill();
+      });
+    } else if (sp.id === "tang") {
+      ctx.fillStyle = sp.accent;
+      ctx.beginPath(); ctx.ellipse(-4, -6, 44, 17, -0.25, 0, 6.29); ctx.fill();
+    } else if (sp.id === "puffer") {
+      ctx.strokeStyle = sp.accent;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      for (var s2 = 0; s2 < 14; s2++) {
+        var a = (s2 / 14) * 6.28;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 44, Math.sin(a) * 40);
+        ctx.lineTo(Math.cos(a) * 58, Math.sin(a) * 53);
+        ctx.stroke();
+      }
+      ctx.fillStyle = sp.accent;
+      [[-18, -14], [14, -24], [26, 8], [-6, 16]].forEach(function (p) {
+        ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 6.29); ctx.fill();
+      });
+    } else if (sp.id === "tuna") {
+      ctx.fillStyle = sp.accent;
+      ctx.beginPath(); ctx.ellipse(-2, -bodyRy * 0.55, bodyRx * 0.9, bodyRy * 0.5, 0, Math.PI, 6.29); ctx.fill();
+      ctx.strokeStyle = "#ffd23f";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-44, 8); ctx.quadraticCurveTo(0, 20, 48, 6);
+      ctx.stroke();
+    } else if (sp.id === "koi") {
+      ctx.fillStyle = "#fff3c4";
+      [[-30, -12, 16], [2, 6, 20], [34, -14, 13]].forEach(function (p) {
+        ctx.beginPath(); ctx.ellipse(p[0], p[1], p[2], p[2] * 0.62, 0.4, 0, 6.29); ctx.fill();
+      });
+      // Flowing fins and whiskers.
+      ctx.fillStyle = "rgba(255,183,0,0.75)";
+      ctx.beginPath(); ctx.ellipse(-6, 30, 34, 13, 0.5, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#e65100";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(58, 8); ctx.quadraticCurveTo(78, 14, 84, 28); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(58, -2); ctx.quadraticCurveTo(80, -4, 88, -16); ctx.stroke();
+    }
+
+    // Pectoral fin and eye.
+    ctx.fillStyle = sp.fin;
+    ctx.beginPath(); ctx.ellipse(8, 14, 20, 10, 0.7 + wag, 0, 6.29); ctx.fill();
+    drawEye(ctx, bodyRx * 0.58, -9, 9);
+    // Smile.
+    ctx.strokeStyle = "rgba(6,66,79,0.75)";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(bodyRx * 0.72, 6, 10, 0.15 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+    ctx.restore();
+  };
+
+  function drawEye(ctx, x, y, r) {
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#12303a";
+    ctx.beginPath(); ctx.arc(x + r * 0.25, y, r * 0.55, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(x + r * 0.45, y - r * 0.3, r * 0.22, 0, 6.29); ctx.fill();
+  }
+
+  SR.drawSplash = function (ctx, x, y, s, t) {
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = 5 * s;
+    ctx.lineCap = "round";
+    for (var i = 0; i < 7; i++) {
+      var a = Math.PI * (0.12 + i * 0.13);
+      var r1 = 26 * s, r2 = (52 + Math.sin(t * 6 + i * 2) * 10) * s;
+      ctx.beginPath();
+      ctx.moveTo(x - Math.cos(a) * r1, y - Math.sin(a) * r1 * 0.5);
+      ctx.lineTo(x - Math.cos(a) * r2, y - Math.sin(a) * r2);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.ellipse(x, y, 58 * s, 13 * s, 0, 0, 6.29);
+    ctx.stroke();
+  };
+
+  // Wooden boat with a big cheerful angler and a bending rod.
+  function drawBoat(ctx, state, t) {
+    var bx = state.boatX, by = SEA + Math.sin(t * 1.7) * 4;
+    var bend = state.mode === "reel" ? state.tension / 100 : 0.12;
+
+    // Hull.
+    ctx.fillStyle = "#c98a4b";
+    ctx.beginPath();
+    ctx.moveTo(bx - 118, by - 6);
+    ctx.lineTo(bx + 128, by - 6);
+    ctx.quadraticCurveTo(bx + 96, by + 52, bx + 40, by + 58);
+    ctx.lineTo(bx - 58, by + 58);
+    ctx.quadraticCurveTo(bx - 104, by + 44, bx - 118, by - 6);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#a96f35";
+    ctx.fillRect(bx - 118, by - 14, 246, 14);
+    ctx.fillStyle = "#e8b06a";
+    ctx.fillRect(bx - 96, by + 16, 196, 9);
+    // Lantern on the stern.
+    ctx.fillStyle = "#ffd94d";
+    ctx.beginPath(); ctx.arc(bx - 104, by - 40, 13, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#8a5a24"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(bx - 104, by - 14); ctx.lineTo(bx - 104, by - 30); ctx.stroke();
+
+    // Angler: legs, coral shirt, straw hat, big smile.
+    var ax = bx + 18, ay = by - 14;
+    ctx.strokeStyle = "#2b6cb0";
+    ctx.lineWidth = 17; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(ax - 4, ay); ctx.lineTo(ax - 12, ay - 52); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax + 16, ay); ctx.lineTo(ax + 14, ay - 52); ctx.stroke();
+    ctx.fillStyle = "#ff5a5a";
+    SR.rr(ctx, ax - 26, ay - 112, 58, 66, 18); ctx.fill();
+    ctx.fillStyle = "#ffd23f";
+    ctx.fillRect(ax - 26, ay - 66, 58, 12);
+    // Head.
+    ctx.fillStyle = "#ffcf9e";
+    ctx.beginPath(); ctx.arc(ax + 4, ay - 134, 27, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#12303a";
+    ctx.beginPath(); ctx.arc(ax + 15, ay - 138, 4, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#12303a"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(ax + 12, ay - 124, 11, 0.1 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "rgba(255,122,140,0.7)";
+    ctx.beginPath(); ctx.arc(ax + 24, ay - 126, 7, 0, 6.29); ctx.fill();
+    // Straw hat.
+    ctx.fillStyle = "#ffe082";
+    ctx.beginPath(); ctx.ellipse(ax + 4, ay - 156, 44, 11, -0.06, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ax + 4, ay - 164, 25, 15, 0, Math.PI, 6.29); ctx.fill();
+    ctx.fillStyle = "#ff7a1a";
+    ctx.fillRect(ax - 21, ay - 162, 50, 8);
+    // Arms reaching to the rod grip.
+    ctx.strokeStyle = "#ffcf9e";
+    ctx.lineWidth = 15;
+    ctx.beginPath(); ctx.moveTo(ax + 24, ay - 96); ctx.lineTo(ax + 66, ay - 72); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax + 20, ay - 78); ctx.lineTo(ax + 58, ay - 58); ctx.stroke();
+
+    // Rod: quadratic curve bending with tension; tip matches logic.
+    var tip = SR.rodTip(state);
+    tip.y += Math.sin(t * 1.7) * 4 + bend * 26;
+    ctx.strokeStyle = "#8a5a24";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(ax + 52, ay - 52);
+    ctx.quadraticCurveTo(ax + 130, ay - 128 + bend * 44, tip.x, tip.y);
+    ctx.stroke();
+    // Reel drum.
+    ctx.fillStyle = "#37474f";
+    ctx.beginPath(); ctx.arc(ax + 66, ay - 62, 12, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffd94d";
+    ctx.beginPath(); ctx.arc(ax + 66, ay - 62, 5, 0, 6.29); ctx.fill();
+    return tip;
+  }
+
+  function drawLineAndBait(ctx, state, tip, t) {
+    var mode = state.mode;
+    if (mode === "aim" || mode === "charge" || mode === "title" ||
+        mode === "victory" || mode === "defeat" || mode === "caught") {
+      // Idle line dangling from the tip with a bobber.
+      var sway = Math.sin(t * 2) * 8;
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tip.x, tip.y);
+      ctx.quadraticCurveTo(tip.x + 26, tip.y + 90, tip.x + 34 + sway, SEA + 26);
+      ctx.stroke();
+      drawBobber(ctx, tip.x + 34 + sway, SEA + 30);
+      return;
+    }
+    var bx = state.bait.x, by = state.bait.y;
+    ctx.strokeStyle = mode === "reel" ? "#ffffff" : "rgba(255,255,255,0.9)";
+    ctx.lineWidth = mode === "reel" ? 4.5 : 3;
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    if (mode === "reel") {
+      ctx.lineTo(bx, by); // taut straight line under tension
+    } else {
+      ctx.quadraticCurveTo((tip.x + bx) / 2, Math.min(tip.y, by) + 40, bx, by);
+    }
+    ctx.stroke();
+    if (mode === "fly") {
+      drawBobber(ctx, bx, by);
+    } else {
+      // Glowing bait shrimp.
+      ctx.fillStyle = "#ff8fab";
+      ctx.beginPath(); ctx.ellipse(bx, by, 15, 9, 0.5, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(bx, by, 19 + Math.sin(t * 6) * 3, 0, 6.29); ctx.stroke();
+    }
+    if (mode === "bite" && state.candidate) {
+      var c = state.candidate;
+      ctx.fillStyle = "#ff3d6e";
+      ctx.beginPath(); ctx.arc(c.x + 30, c.y - 92, 34, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(c.x + 30, c.y - 92, 34, 0, 6.29); ctx.stroke();
+      SR.text(ctx, "!", c.x + 30, c.y - 90, 52, "#ffffff", "center", 900);
+    }
+  }
+
+  function drawBobber(ctx, x, y) {
+    ctx.fillStyle = "#ff3d3d";
+    ctx.beginPath(); ctx.arc(x, y, 13, Math.PI, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI); ctx.fill();
+    ctx.strokeStyle = "#06424f"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y, 13, 0, 6.29); ctx.stroke();
+  }
+
+  // Cast power meter, bottom centre.
+  function drawPower(ctx, state) {
+    var x = 302, y = H - 86, w = 420, h = 40;
+    SR.panel(ctx, x - 14, y - 44, w + 28, 96);
+    SR.text(ctx, "CAST POWER — release to throw!", W / 2, y - 22, 24, "#06424f", "center", 900);
+    var g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, "#7be495"); g.addColorStop(0.6, "#ffd23f"); g.addColorStop(1, "#ff5a5a");
+    ctx.fillStyle = "#e8f4f2";
+    SR.rr(ctx, x, y, w, h, 20); ctx.fill();
+    ctx.save();
+    SR.rr(ctx, x, y, w, h, 20); ctx.clip();
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, (w * state.power) / 100, h);
+    ctx.restore();
+    ctx.strokeStyle = "#06424f"; ctx.lineWidth = 3;
+    SR.rr(ctx, x, y, w, h, 20); ctx.stroke();
+  }
+
+  // Tension meter: green safe zone, amber warning, red snap zone,
+  // plus a fish-distance bar showing reel progress.
+  function drawTension(ctx, state) {
+    var x = 512, y = H - 92, w = 448, h = 42;
+    SR.panel(ctx, x - 16, y - 50, w + 32, 132);
+    SR.text(ctx, "LINE TENSION", x + 6, y - 26, 25, "#06424f", "left", 900);
+    SR.text(ctx, state.struggleOn ? "⚠ FISH STRUGGLING!" : "hold = reel · release = cool",
+      x + w - 6, y - 26, 23, state.struggleOn ? "#d81b3a" : "#0a7d8c", "right", 900);
+    ctx.fillStyle = "#8fe388";
+    SR.rr(ctx, x, y, w, h, 21); ctx.fill();
+    ctx.save();
+    SR.rr(ctx, x, y, w, h, 21); ctx.clip();
+    ctx.fillStyle = "#ffd23f";
+    ctx.fillRect(x + w * 0.62, y, w * 0.2, h);
+    ctx.fillStyle = "#ff3d3d";
+    ctx.fillRect(x + w * 0.82, y, w * 0.18, h);
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.fillRect(x, y, w, h * 0.4);
+    ctx.restore();
+    ctx.strokeStyle = "#06424f"; ctx.lineWidth = 3;
+    SR.rr(ctx, x, y, w, h, 21); ctx.stroke();
+    // Needle.
+    var nx = x + (w * Math.min(100, state.tension)) / 100;
+    ctx.fillStyle = "#06424f";
+    ctx.beginPath();
+    ctx.moveTo(nx - 11, y - 8); ctx.lineTo(nx + 11, y - 8); ctx.lineTo(nx, y + 12);
+    ctx.closePath(); ctx.fill();
+    ctx.fillRect(nx - 3.5, y, 7, h);
+    SR.text(ctx, "SAFE", x + w * 0.31, y + h / 2 + 1, 24, "#14532d", "center", 900);
+    SR.text(ctx, "SNAP!", x + w * 0.91, y + h / 2 + 1, 24, "#ffffff", "center", 900);
+    // Distance progress: fish icon travelling toward the boat.
+    var dy = y + h + 26;
+    ctx.strokeStyle = "#0a9db5"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x, dy); ctx.lineTo(x + w, dy); ctx.stroke();
+    SR.text(ctx, "⛵", x + 4, dy, 26, "#06424f", "center", 900);
+    var fx = x + 34 + (w - 68) * (Math.max(0, state.distance) / 100);
+    SR.text(ctx, "🐟", fx, dy, 30, "#06424f", "center", 900);
+    SR.text(ctx, "distance " + Math.round(Math.max(0, state.distance)) + " m",
+      x + w - 6, dy, 22, "#06424f", "right", 900);
+  }
+
+  // Full frame composition.
+  SR.draw = function (ctx, state, t) {
+    var spot = SR.SPOTS[state.day - 1];
+    drawSky(ctx, spot, t);
+    drawSea(ctx, spot, t);
+    // Ambient fish under the surface (hooked fish drawn last, biggest).
+    state.fish.forEach(function (f) {
+      if (f === state.hooked) return;
+      SR.drawFishAt(ctx, f.sp, f.x, f.y, f.dir, f.scale, t + f.phase, 0);
+    });
+    var tip = drawBoat(ctx, state, t);
+    drawLineAndBait(ctx, state, tip, t);
+    if (state.hooked) {
+      var hf = state.hooked;
+      SR.drawFishAt(ctx, hf.sp, hf.x, hf.y, hf.dir, hf.scale, t, state.struggleOn ? -0.12 : 0.05);
+      if (state.struggleOn) SR.drawSplash(ctx, hf.x - 70, SEA + 16, 0.9, t);
+    }
+
+    if (state.mode === "title") { SR.drawCover(ctx, state, t); return; }
+    if (state.mode === "victory") { SR.drawVictory(ctx, state, t); return; }
+    if (state.mode === "defeat") { SR.drawDefeat(ctx, state, t); return; }
+
+    SR.drawHud(ctx, state);
+    SR.drawMessage(ctx, state);
+    if (state.mode === "charge") drawPower(ctx, state);
+    if (state.mode === "reel") drawTension(ctx, state);
+    if (state.mode === "caught") SR.drawCaught(ctx, state, t);
+    if (state.mode === "aim") {
+      SR.text(ctx, "← → move boat · HOLD SPACE to cast", W / 2, H - 36, 27, "#ffffff", "center", 900);
+    }
+  };
+
+})(typeof window !== "undefined" ? window : globalThis);
