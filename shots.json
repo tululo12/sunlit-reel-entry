@@ -1,0 +1,11 @@
+{
+  "title": "SUNLIT REEL",
+  "width": 1024,
+  "height": 640,
+  "shots": [
+    { "name": "cover",   "file": "screenshots/01-cover.jpg",   "url": "game/index.html?shot=cover" },
+    { "name": "play",    "file": "screenshots/02-play.jpg",    "url": "game/index.html?shot=play" },
+    { "name": "victory", "file": "screenshots/03-victory.jpg", "url": "game/index.html?shot=victory" },
+    { "name": "defeat",  "file": "screenshots/04-defeat.jpg",  "url": "game/index.html?shot=defeat" }
+  ]
+}
