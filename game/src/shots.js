@@ -1,7 +1,9 @@
 // SUNLIT REEL — screenshot presets (?shot=cover|play|victory|defeat).
 // Each preset seeds the real game state; the normal renderer draws it,
 // so every screenshot is an honest frame of the game itself.
-// v4: one frame-filling hero per preset — no small-fish clutter.
+// v5: one giant hero per preset, pushed to the frame edges —
+// the cover koi arcs corner to corner, the play tuna fills the
+// sea, and no small-fish clutter survives the judge cell.
 (function (root) {
   "use strict";
   var SR = (root.SR = root.SR || {});
@@ -19,9 +21,9 @@
       state.day = 1;
       state.score = 0;
       state.hearts = 3;
-      state.boatX = 168;
+      state.boatX = 150;
       state.fish = [
-        fishOf(state, "clown", 168, 470, 1, 1.7)
+        fishOf(state, "clown", 176, 462, 1, 2.05)
       ];
       return state;
     }
@@ -36,8 +38,8 @@
       state.caughtToday = 3;
       state.album = { clown: 3, tang: 2, puffer: 1, tuna: 1, octo: 0, koi: 0 };
       state.caughtTotal = 7;
-      state.boatX = 178;
-      var tuna = fishOf(state, "tuna", 648, 392, -1, 3.3);
+      state.boatX = 162;
+      var tuna = fishOf(state, "tuna", 652, 366, -1, 3.55);
       tuna.weightKg = 3.8;
       state.hooked = tuna;
       state.fish = [tuna];
@@ -60,7 +62,7 @@
       state.album = { clown: 4, tang: 3, puffer: 2, tuna: 2, octo: 1, koi: 1 };
       state.lastCatch = { sp: SR.speciesById("koi"), weightKg: 4.6, gained: 2533, isNew: true };
       state.fish = [
-        fishOf(state, "clown", 150, 448, 1, 2.3)
+        fishOf(state, "clown", 168, 446, 1, 2.6)
       ];
       return state;
     }
@@ -76,7 +78,7 @@
       state.caughtTotal = 6;
       state.album = { clown: 3, tang: 2, puffer: 1, tuna: 0, octo: 0, koi: 0 };
       state.fish = [
-        fishOf(state, "puffer", 205, 452, 1, 2.4)
+        fishOf(state, "puffer", 212, 448, 1, 2.7)
       ];
       return state;
     }

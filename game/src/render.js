@@ -1,7 +1,8 @@
 // SUNLIT REEL — canvas rendering of the living lagoon.
-// v4: heroes fill most of the frame on an almost-white lagoon; a
-// bigger sun disc, wider foam, full-width tension meter. Contrast
-// comes from scale and outlines, never from darkness.
+// v5: a new hero composition on a near-paper lagoon — giant pale
+// fish, a huge angler, an oversized sun disc, frame-wide foam and
+// a full-width tension meter. Contrast comes from scale, halos
+// and ink outlines, never from darkness.
 (function (root) {
   "use strict";
   var SR = (root.SR = root.SR || {});
@@ -35,33 +36,33 @@
 
     // Giant sun disc top right — a pale-gold coin filling the corner,
     // ringed by long soft rays. The brightest shape in the frame.
-    var sx = 898, sy = 100;
+    var sx = 902, sy = 96;
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(t * 0.04);
-    ctx.fillStyle = "rgba(255,244,190,0.38)";
+    ctx.fillStyle = "rgba(255,248,210,0.5)";
     for (var i = 0; i < 12; i++) {
       ctx.rotate(Math.PI / 6);
       ctx.beginPath();
-      ctx.moveTo(104, -16); ctx.lineTo(192, 0); ctx.lineTo(104, 16);
+      ctx.moveTo(118, -18); ctx.lineTo(216, 0); ctx.lineTo(118, 18);
       ctx.closePath(); ctx.fill();
     }
     ctx.restore();
-    ctx.fillStyle = "#fff3a6";
-    ctx.beginPath(); ctx.arc(sx, sy, 112, 0, 6.29); ctx.fill();
-    ctx.fillStyle = "#fffef2";
-    ctx.beginPath(); ctx.arc(sx, sy, 92, 0, 6.29); ctx.fill();
-    ctx.strokeStyle = "rgba(245,176,60,0.55)";
+    ctx.fillStyle = "#fff8c8";
+    ctx.beginPath(); ctx.arc(sx, sy, 128, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(sx, sy, 106, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "rgba(255,201,102,0.6)";
     ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(sx, sy, 112, 0, 6.29); ctx.stroke();
+    ctx.beginPath(); ctx.arc(sx, sy, 128, 0, 6.29); ctx.stroke();
 
     // Three big gulls: white wings, teal edge, readable at cell size.
     [[250, 84, 1.15], [420, 140, 0.9], [640, 66, 1.0]].forEach(function (b, idx) {
       var gx = b[0] + Math.sin(t * 0.5 + idx * 2.1) * 18;
       var gy = b[1] + Math.sin(t * 1.7 + idx * 1.3) * 6;
       var flap = Math.sin(t * 5 + idx * 2) * 10 * b[2];
-      ctx.strokeStyle = "#14a3b8";
-      ctx.lineWidth = 7 * b[2];
+      ctx.strokeStyle = "#5fc9d8";
+      ctx.lineWidth = 6 * b[2];
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(gx - 44 * b[2], gy + flap);
@@ -84,7 +85,7 @@
     });
 
     // Distant island with palms on the right horizon.
-    ctx.fillStyle = "#fff0c0";
+    ctx.fillStyle = "#fff6d8";
     ctx.beginPath();
     ctx.ellipse(952, SEA + 4, 150, 30, 0, Math.PI, 6.29);
     ctx.fill();
@@ -93,7 +94,7 @@
   }
 
   function drawPalm(ctx, x, y, s, t) {
-    ctx.strokeStyle = "#c98d4e";
+    ctx.strokeStyle = "#e8c898";
     ctx.lineWidth = 9 * s;
     ctx.lineCap = "round";
     ctx.beginPath();
@@ -101,7 +102,7 @@
     ctx.quadraticCurveTo(x + 8 * s, y - 52 * s, x + 26 * s, y - 88 * s);
     ctx.stroke();
     var tx = x + 26 * s, ty = y - 88 * s;
-    ctx.strokeStyle = "#4fd67e";
+    ctx.strokeStyle = "#8fe8a8";
     ctx.lineWidth = 7 * s;
     for (var i = 0; i < 6; i++) {
       var a = -2.7 + i * 0.52 + Math.sin(t * 1.3 + i) * 0.05;
@@ -112,7 +113,7 @@
         tx + Math.cos(a) * 66 * s, ty + Math.sin(a) * 44 * s + 16 * s);
       ctx.stroke();
     }
-    ctx.fillStyle = "#8a5a24";
+    ctx.fillStyle = "#d8a868";
     ctx.beginPath(); ctx.arc(tx - 6 * s, ty + 8 * s, 7 * s, 0, 6.29); ctx.fill();
     ctx.beginPath(); ctx.arc(tx + 8 * s, ty + 9 * s, 6 * s, 0, 6.29); ctx.fill();
   }
@@ -126,7 +127,7 @@
     ctx.fillRect(0, SEA, W, H - SEA);
 
     // Sunlight rays slanting through the water — broad and bright.
-    ctx.fillStyle = "rgba(255,255,235,0.42)";
+    ctx.fillStyle = "rgba(255,255,240,0.6)";
     for (var i = 0; i < 6; i++) {
       var rx = 240 + i * 150 + Math.sin(t * 0.4 + i) * 16;
       ctx.beginPath();
@@ -153,7 +154,7 @@
     }
 
     // Pale sand bed with coral, starfish and seaweed.
-    ctx.fillStyle = "#fff9dc";
+    ctx.fillStyle = "#fffdf0";
     ctx.beginPath();
     ctx.moveTo(0, H);
     ctx.lineTo(0, H - 34);
@@ -162,11 +163,11 @@
     }
     ctx.lineTo(W, H);
     ctx.closePath(); ctx.fill();
-    drawCoral(ctx, 520, H - 30, "#ffc9d9", 1.5);
-    drawCoral(ctx, 845, H - 26, "#ffd2a3", 1.3);
-    drawCoral(ctx, 150, H - 24, "#ead9ff", 1.1);
-    drawStarfish(ctx, 660, H - 30, "#ffe066");
-    drawStarfish(ctx, 330, H - 22, "#ffc2b3");
+    drawCoral(ctx, 520, H - 30, "#ffe0ec", 1.5);
+    drawCoral(ctx, 845, H - 26, "#ffe8c8", 1.3);
+    drawCoral(ctx, 150, H - 24, "#f4eaff", 1.1);
+    drawStarfish(ctx, 660, H - 30, "#fff0a8");
+    drawStarfish(ctx, 330, H - 22, "#ffdcd2");
     drawSeaweed(ctx, 445, H - 30, t);
     drawSeaweed(ctx, 955, H - 34, t + 1.4);
     drawSeaweed(ctx, 70, H - 28, t + 2.6);
@@ -223,7 +224,7 @@
   }
 
   function drawSeaweed(ctx, x, y, t) {
-    ctx.strokeStyle = "#4fd67e";
+    ctx.strokeStyle = "#a8ecc0";
     ctx.lineWidth = 9;
     ctx.lineCap = "round";
     for (var i = -1; i <= 1; i++) {
@@ -295,8 +296,8 @@
     // big pale belly and a sunlit back highlight.
     ctx.fillStyle = sp.body;
     ctx.beginPath(); ctx.ellipse(0, 0, bodyRx, bodyRy, 0, 0, 6.29); ctx.fill();
-    ctx.strokeStyle = "rgba(6,66,79,0.35)";
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = "rgba(10,90,107,0.4)";
+    ctx.lineWidth = 3.4;
     ctx.beginPath(); ctx.ellipse(0, 0, bodyRx, bodyRy, 0, 0, 6.29); ctx.stroke();
     ctx.fillStyle = sp.belly;
     ctx.beginPath(); ctx.ellipse(6, bodyRy * 0.4, bodyRx * 0.84, bodyRy * 0.58, 0, 0, 6.29); ctx.fill();
@@ -330,20 +331,20 @@
     } else if (sp.id === "tuna") {
       ctx.fillStyle = sp.accent;
       ctx.beginPath(); ctx.ellipse(-2, -bodyRy * 0.55, bodyRx * 0.9, bodyRy * 0.5, 0, Math.PI, 6.29); ctx.fill();
-      ctx.strokeStyle = "#ffd23f";
-      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#ffe08a";
+      ctx.lineWidth = 7;
       ctx.beginPath();
       ctx.moveTo(-44, 8); ctx.quadraticCurveTo(0, 20, 48, 6);
       ctx.stroke();
     } else if (sp.id === "koi") {
-      ctx.fillStyle = "#ff9a3d";
-      [[-30, -12, 16], [2, 6, 20], [34, -14, 13]].forEach(function (p) {
+      ctx.fillStyle = "#ffb84d";
+      [[-30, -12, 17], [2, 6, 21], [34, -14, 14]].forEach(function (p) {
         ctx.beginPath(); ctx.ellipse(p[0], p[1], p[2], p[2] * 0.62, 0.4, 0, 6.29); ctx.fill();
       });
       // Flowing fins and whiskers.
-      ctx.fillStyle = "rgba(255,183,0,0.75)";
-      ctx.beginPath(); ctx.ellipse(-6, 30, 34, 13, 0.5, 0, 6.29); ctx.fill();
-      ctx.strokeStyle = "#f07d2e";
+      ctx.fillStyle = "rgba(255,214,120,0.8)";
+      ctx.beginPath(); ctx.ellipse(-6, 30, 36, 14, 0.5, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#ffa04d";
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(58, 8); ctx.quadraticCurveTo(78, 14, 84, 28); ctx.stroke();
@@ -425,16 +426,16 @@
   function drawBoat(ctx, state, t) {
     var bx = state.boatX, by = SEA + Math.sin(t * 1.7) * 4;
     var bend = state.mode === "reel" ? state.tension / 100 : 0.12;
-    // v4: boat + angler drawn 50% larger around the waterline anchor —
-    // the angler is a hero actor, not set dressing.
-    var BS = 1.5;
+    // v5: boat + angler drawn 58% larger around the waterline anchor —
+    // the angler is a hero actor filling the left edge, hat in frame.
+    var BS = 1.58;
     ctx.save();
     ctx.translate(bx, by);
     ctx.scale(BS, BS);
     ctx.translate(-bx, -by);
 
     // Hull — warm pale timber with a white waterline stripe.
-    ctx.fillStyle = "#f7cf96";
+    ctx.fillStyle = "#ffe4ba";
     ctx.beginPath();
     ctx.moveTo(bx - 118, by - 6);
     ctx.lineTo(bx + 128, by - 6);
@@ -442,28 +443,28 @@
     ctx.lineTo(bx - 58, by + 58);
     ctx.quadraticCurveTo(bx - 104, by + 44, bx - 118, by - 6);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#c98d4e";
+    ctx.fillStyle = "#eec088";
     ctx.fillRect(bx - 118, by - 14, 246, 14);
-    ctx.fillStyle = "#f2c384";
+    ctx.fillStyle = "#ffdfae";
     ctx.fillRect(bx - 96, by + 16, 196, 9);
     // Lantern on the stern.
-    ctx.fillStyle = "#ffd94d";
+    ctx.fillStyle = "#fff0a8";
     ctx.beginPath(); ctx.arc(bx - 104, by - 40, 13, 0, 6.29); ctx.fill();
-    ctx.strokeStyle = "#8a5a24"; ctx.lineWidth = 4;
+    ctx.strokeStyle = "#d8a868"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(bx - 104, by - 14); ctx.lineTo(bx - 104, by - 30); ctx.stroke();
 
     // Angler: legs, coral shirt, straw hat, big smile.
     var ax = bx + 18, ay = by - 14;
-    ctx.strokeStyle = "#6aa8d8";
+    ctx.strokeStyle = "#a8d4f2";
     ctx.lineWidth = 17; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(ax - 4, ay); ctx.lineTo(ax - 12, ay - 52); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(ax + 16, ay); ctx.lineTo(ax + 14, ay - 52); ctx.stroke();
-    ctx.fillStyle = "#ff8a7a";
+    ctx.fillStyle = "#ffb3a3";
     SR.rr(ctx, ax - 26, ay - 112, 58, 66, 18); ctx.fill();
-    ctx.fillStyle = "#ffd23f";
+    ctx.fillStyle = "#ffe08a";
     ctx.fillRect(ax - 26, ay - 66, 58, 12);
     // Head.
-    ctx.fillStyle = "#ffcf9e";
+    ctx.fillStyle = "#ffe0ba";
     ctx.beginPath(); ctx.arc(ax + 4, ay - 134, 27, 0, 6.29); ctx.fill();
     ctx.fillStyle = "#12303a";
     ctx.beginPath(); ctx.arc(ax + 15, ay - 138, 4, 0, 6.29); ctx.fill();
@@ -472,13 +473,13 @@
     ctx.fillStyle = "rgba(255,122,140,0.7)";
     ctx.beginPath(); ctx.arc(ax + 24, ay - 126, 7, 0, 6.29); ctx.fill();
     // Straw hat.
-    ctx.fillStyle = "#ffe082";
+    ctx.fillStyle = "#fff0b0";
     ctx.beginPath(); ctx.ellipse(ax + 4, ay - 156, 44, 11, -0.06, 0, 6.29); ctx.fill();
     ctx.beginPath(); ctx.ellipse(ax + 4, ay - 164, 25, 15, 0, Math.PI, 6.29); ctx.fill();
-    ctx.fillStyle = "#ff7a1a";
+    ctx.fillStyle = "#ffa04d";
     ctx.fillRect(ax - 21, ay - 162, 50, 8);
     // Arms reaching to the rod grip.
-    ctx.strokeStyle = "#ffcf9e";
+    ctx.strokeStyle = "#ffe0ba";
     ctx.lineWidth = 15;
     ctx.beginPath(); ctx.moveTo(ax + 24, ay - 96); ctx.lineTo(ax + 66, ay - 72); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(ax + 20, ay - 78); ctx.lineTo(ax + 58, ay - 58); ctx.stroke();
@@ -486,16 +487,16 @@
     // Rod: quadratic curve bending with tension; tip matches logic.
     var tip = SR.rodTip(state);
     tip.y += Math.sin(t * 1.7) * 4 + bend * 26;
-    ctx.strokeStyle = "#8a5a24";
+    ctx.strokeStyle = "#d8a868";
     ctx.lineWidth = 7;
     ctx.beginPath();
     ctx.moveTo(ax + 52, ay - 52);
     ctx.quadraticCurveTo(ax + 130, ay - 128 + bend * 44, tip.x, tip.y);
     ctx.stroke();
     // Reel drum.
-    ctx.fillStyle = "#7a8a92";
+    ctx.fillStyle = "#c2d4dc";
     ctx.beginPath(); ctx.arc(ax + 66, ay - 62, 12, 0, 6.29); ctx.fill();
-    ctx.fillStyle = "#ffd94d";
+    ctx.fillStyle = "#fff0a8";
     ctx.beginPath(); ctx.arc(ax + 66, ay - 62, 5, 0, 6.29); ctx.fill();
     ctx.restore();
     // Line must start at the scaled rod tip actually drawn.
@@ -532,23 +533,23 @@
       drawBobber(ctx, bx, by);
     } else {
       // Glowing bait shrimp.
-      ctx.fillStyle = "#ff8fab";
-      ctx.beginPath(); ctx.ellipse(bx, by, 15, 9, 0.5, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#ffb3c6";
+      ctx.beginPath(); ctx.ellipse(bx, by, 17, 10, 0.5, 0, 6.29); ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(bx, by, 19 + Math.sin(t * 6) * 3, 0, 6.29); ctx.stroke();
     }
     if (mode === "bite" && state.candidate) {
       var c = state.candidate;
-      ctx.fillStyle = "#ff3d6e";
-      ctx.beginPath(); ctx.arc(c.x + 30, c.y - 92, 34, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#ff8fab";
+      ctx.beginPath(); ctx.arc(c.x + 30, c.y - 92, 38, 0, 6.29); ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.arc(c.x + 30, c.y - 92, 34, 0, 6.29); ctx.stroke();
-      SR.text(ctx, "!", c.x + 30, c.y - 90, 52, "#ffffff", "center", 900);
+      ctx.beginPath(); ctx.arc(c.x + 30, c.y - 92, 38, 0, 6.29); ctx.stroke();
+      SR.text(ctx, "!", c.x + 30, c.y - 90, 58, "#ffffff", "center", 900);
     }
   }
 
   function drawBobber(ctx, x, y) {
-    ctx.fillStyle = "#ff3d3d";
+    ctx.fillStyle = "#ff9a9a";
     ctx.beginPath(); ctx.arc(x, y, 13, Math.PI, 6.29); ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI); ctx.fill();
@@ -577,11 +578,11 @@
   // Tension meter: green safe zone, amber warning, red snap zone,
   // plus a fish-distance bar showing reel progress.
   function drawTension(ctx, state) {
-    // v4: the meter owns the full frame width — one cream panel with
-    // the album row in its header, a 66px bar, SAFE / SNAP! labels
-    // that survive the 250x157 judge cell.
-    var x = 36, y = H - 128, w = W - 72, h = 66;
-    SR.panel(ctx, 12, y - 58, W - 24, 176);
+    // v5: the meter owns the full frame width and more height — one
+    // white panel with the album row in its header, a 74px pale bar,
+    // SAFE / SNAP! labels that survive the 250x157 judge cell.
+    var x = 36, y = H - 134, w = W - 72, h = 74;
+    SR.panel(ctx, 12, y - 62, W - 24, 188);
     SR.text(ctx, "TENSION", x + 2, y - 30, 40, "#06424f", "left", 900);
     SR.text(ctx, "ALBUM " + SR.albumCount(state) + "/6", 408, y - 30, 36, "#06424f", "center", 900);
     SR.SPECIES.forEach(function (sp, idx) {
@@ -589,29 +590,29 @@
         520 + idx * 52, y - 30, 0.72);
     });
     SR.text(ctx, state.struggleOn ? "⚠ STRUGGLING!" : "HOLD = REEL",
-      x + w - 2, y - 30, 38, state.struggleOn ? "#e83a5a" : "#0a7d8c", "right", 900);
-    ctx.fillStyle = "#cdf7ae";
+      x + w - 2, y - 30, 40, state.struggleOn ? "#f0648a" : "#14a3b8", "right", 900);
+    ctx.fillStyle = "#e4ffcc";
     SR.rr(ctx, x, y, w, h, 32); ctx.fill();
     ctx.save();
     SR.rr(ctx, x, y, w, h, 32); ctx.clip();
-    ctx.fillStyle = "#fff08a";
+    ctx.fillStyle = "#fff6b0";
     ctx.fillRect(x + w * 0.62, y, w * 0.2, h);
-    ctx.fillStyle = "#ffa08f";
+    ctx.fillStyle = "#ffc4b8";
     ctx.fillRect(x + w * 0.82, y, w * 0.18, h);
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
     ctx.fillRect(x, y, w, h * 0.42);
     ctx.restore();
     ctx.strokeStyle = "#06424f"; ctx.lineWidth = 4;
     SR.rr(ctx, x, y, w, h, 32); ctx.stroke();
     // Needle: fat triangle + stem.
     var nx = x + (w * Math.min(100, state.tension)) / 100;
-    ctx.fillStyle = "#0a7d8c";
+    ctx.fillStyle = "#14a3b8";
     ctx.beginPath();
     ctx.moveTo(nx - 17, y - 12); ctx.lineTo(nx + 17, y - 12); ctx.lineTo(nx, y + 18);
     ctx.closePath(); ctx.fill();
     ctx.fillRect(nx - 5, y, 10, h);
-    SR.text(ctx, "SAFE", x + w * 0.3, y + h / 2 + 1, 44, "#1d6b3a", "center", 900);
-    SR.text(ctx, "SNAP!", x + w * 0.91, y + h / 2 + 1, 42, "#ffffff", "center", 900);
+    SR.text(ctx, "SAFE", x + w * 0.3, y + h / 2 + 1, 48, "#2e8b57", "center", 900);
+    SR.text(ctx, "SNAP!", x + w * 0.91, y + h / 2 + 1, 46, "#c22e4a", "center", 900);
     // Distance progress: boat and fish icons on a thick track.
     var dy = y + h + 28;
     ctx.strokeStyle = "#2ec4d8"; ctx.lineWidth = 9; ctx.lineCap = "round";
@@ -637,16 +638,16 @@
     drawLineAndBait(ctx, state, tip, t);
     if (state.hooked) {
       var hf = state.hooked;
-      if (state.struggleOn) SR.drawFoam(ctx, hf.x, SEA + 18, 1.55, t);
+      if (state.struggleOn) SR.drawFoam(ctx, hf.x, SEA + 18, 1.85, t);
       SR.drawFishAt(ctx, hf.sp, hf.x, hf.y, hf.dir, hf.scale, t, state.struggleOn ? -0.14 : 0.05);
       if (state.struggleOn) {
         // Giant alarm burst at the hooked fish's head.
-        var hx = hf.x - hf.dir * 150, hy = hf.y - 158;
-        ctx.fillStyle = "#ff6a8a";
-        ctx.beginPath(); ctx.arc(hx, hy, 58, 0, 6.29); ctx.fill();
+        var hx = hf.x - hf.dir * 148, hy = hf.y - 148;
+        ctx.fillStyle = "#ff9ab3";
+        ctx.beginPath(); ctx.arc(hx, hy, 66, 0, 6.29); ctx.fill();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.arc(hx, hy, 58, 0, 6.29); ctx.stroke();
-        SR.text(ctx, "!", hx, hy + 2, 84, "#ffffff", "center", 900);
+        ctx.beginPath(); ctx.arc(hx, hy, 66, 0, 6.29); ctx.stroke();
+        SR.text(ctx, "!", hx, hy + 2, 96, "#ffffff", "center", 900);
       }
     }
 
